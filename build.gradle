@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.mobiuspc.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.mobiuspc.app'
+        minSdk 29
+        targetSdk 35
+        versionCode 5
+        versionName '0.5.0'
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+}
+
+
+dependencies {
+    implementation 'androidx.activity:activity-ktx:1.9.3'
+}

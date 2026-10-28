@@ -1,0 +1,15 @@
+MOBIUS PC v0.5 — Android tablet üzerinden APK derleme
+
+Gerçek QEMU motoru için bir native C/C++ derleme gerekir. Bu nedenle sıradan HTML -> APK dönüştürücüler yeterli değildir.
+
+Önerilen yöntem: GitHub Actions.
+1) MOBIUS_PC_Android_Source_v0.5.zip dosyasını çıkar.
+2) GitHub hesabında boş bir depo aç.
+3) ZIP'i doğrudan tek dosya olarak değil, çıkarılmış içindeki dosyaları/klasörleri deponun köküne yükle ve commit et.
+4) Actions sekmesinde “Build MOBIUS PC with real QEMU engine” iş akışını seç.
+5) “Run workflow” düğmesine bas.
+6) Build tamamlanırsa Actions sayfasının Artifacts alanında MOBIUS-PC-QEMU-APK çıkar; içinden APK'yi al.
+
+Derleme birkaç bağımlılığı indirir ve eski ama Android 10 ile uyumlu tutulmuş Limbo/QEMU kodunu derler. Hata olursa ilgili workflow run ekranından logu indirip sohbet içine yükle; derleme hatasını kod üzerinden giderebiliriz.
+
+Not: Bu sohbet ortamında Android SDK/NDK ve internet erişimli derleme runner'ı yok. Buradan henüz gerçek APK üretip kurulum testi yapamadım.
