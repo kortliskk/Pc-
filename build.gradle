@@ -11,25 +11,26 @@ android {
         applicationId 'com.mobiuspc.app'
         minSdk 29
         targetSdk 35
-        versionCode 6
-        versionName '0.6.0'
+        versionCode 7
+        versionName '0.7.0'
     }
 
     sourceSets {
         main {
             manifest.srcFile 'AndroidManifest.xml'
-
-            // Ana etkinlik kaynakları depo kök dizininde.
-            java.srcDirs = ['.']
-
-            // HTML arayüzünü APK'ya ekle.
+            java.srcDirs = [
+                'src/main/java'
+            ]
             assets.srcDirs = [
                 'app/src/main/assets',
                 'src/main/assets'
             ]
-
-            res.srcDirs = ['src/main/res']
-            jniLibs.srcDirs = ['src/main/jniLibs']
+            res.srcDirs = [
+                'src/main/res'
+            ]
+            jniLibs.srcDirs = [
+                'src/main/jniLibs'
+            ]
         }
     }
 
