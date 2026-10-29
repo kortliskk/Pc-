@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>MOBIUS PC</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    margin: 0;
+    background: #080d18;
+    color: #edf3ff;
+    font-family: Arial, sans-serif;
+}
+
+header {
+    padding: 22px 18px;
+    background: #111b30;
+    border-bottom: 1px solid #263653;
+}
+
+.logo {
+    color: #55d6ff;
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.subtitle {
+    margin-top: 7px;
+    color: #9aabc7;
+    font-size: 13px;
+}
+
+main {
+    padding: 18px;
+    max-width: 760px;
+    margin: auto;
+}
+
+.card {
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 1px solid #273753;
+    border-radius: 16px;
+    background: #111a2b;
+}
+
+h2 {
+    font-size: 18px;
+    margin: 0 0 14px;
+}
+
+.status {
+    padding: 13px;
+    border-radius: 10px;
+    background: #272235;
+    color: #ffd58a;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+label {
+    display: block;
+    margin: 15px 0 7px;
+    color: #aabbd6;
+    font-size: 13px;
+}
+
+input, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #344867;
+    border-radius: 9px;
+    background: #0a1221;
+    color: white;
+    font-size: 15px;
+}
+
+button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 10px;
+    background: #168bd0;
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+button.secondary {
+    background: #263752;
+}
+
+button:active {
+    opacity: .75;
+}
+
+.small {
+    color: #9aabc7;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+#log {
+    min-height: 50px;
+    padding: 12px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    border-radius: 8px;
+    background: #080d18;
+    color: #a8c9ff;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+footer {
+    padding: 20px;
+    text-align: center;
+    color: #687c9d;
+    font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">MOBIUS PC</div>
+    <div class="subtitle">Android üzerinde PC emülasyonu arayüzü</div>
+</header>
+
+<main>
+
+    <section class="card">
+        <h2>Motor durumu</h2>
+        <div class="status" id="status">
+            Uygulama kontrol ediliyor...
+        </div>
+        <button class="secondary" onclick="checkEngine()">
+            Motor durumunu kontrol et
+        </button>
+    </section>
+
+    <section class="card">
+        <h2>Sanal bilgisayar oluştur</h2>
+
+        <label for="system">İşletim sistemi ISO dosyası</label>
+        <input id="iso" type="text"
+               placeholder="Örnek: /sdcard/Download/system.iso"
+               autocomplete="off">
+
+        <p class="small">
+            ISO dosyasının cihazında bulunması gerekir.
+            Bu arayüz henüz dosya seçme veya ISO çalıştırma
+            motoru sağlamaz.
+        </p>
+
+        <label for="ram">RAM miktarı</label>
+        <select id="ram">
+            <option value="512">512 MB</option>
+            <option value="1024" selected>1024 MB (1 GB)</option>
+            <option value="1536">1536 MB</option>
+            <option value="2048">2048 MB (2 GB)</option>
+        </select>
+
+        <label for="arch">İşlemci mimarisi</label>
+        <select id="arch">
+            <option value="i386">x86 (32 bit)</option>
+            <option value="x86_64">x86_64 (64 bit)</option>
+            <option value="aarch64">ARM64</option>
+        </select>
+
+        <button onclick="startVM()">Sanal bilgisayarı başlat</button>
+        <button class="secondary" onclick="stopVM()">Durdur</button>
+    </section>
+
+    <section class="card">
+        <h2>İşlem günlüğü</h2>
+        <div id="log">MOBIUS PC başlatıldı.</div>
+        <button class="secondary" onclick="clearLog()">Günlüğü temizle</button>
+    </section>
+
+    <section class="card">
+        <h2>Hakkında</h2>
+        <p class="small">
+            MOBIUS PC arayüz önizlemesi.
+            Gerçek bilgisayar emülasyonu için Android uygulamasına
+            QEMU motorunun ve gerekli yerel kütüphanelerin eklenmesi
+            gerekir.
+        </p>
+        <p class="small">Sürüm: 0.6.0</p>
+    </section>
+
+</main>
+
+<footer>MOBIUS PC · Android</footer>
+
+<script>
+function log(message) {
+    const el = document.getElementById("log");
+    el.textContent += "\n" + message;
+    el.scrollTop = el.scrollHeight;
+}
+
+function checkEngine() {
+    const status = document.getElementById("status");
+
+    if (window.MobiusNative &&
+        typeof window.MobiusNative.engineStatus === "function") {
+        try {
+            const result = window.MobiusNative.engineStatus();
+            status.textContent = result;
+            log("Android bağlantısı kontrol edildi.");
+        } catch (e) {
+            status.textContent = "Motor durumu okunamadı.";
+            log("Hata: " + e.message);
+        }
+    } else {
+        status.textContent =
+            "Web arayüzü çalışıyor; Android bağlantısı bulunamadı.";
+        log("Web önizleme modu.");
+    }
+}
+
+function startVM() {
+    const status = document.getElementById("status");
+
+    const profile = {
+        iso: document.getElementById("iso").value.trim(),
+        ram: Number(document.getElementById("ram").value),
+        arch: document.getElementById("arch").value
+    };
+
+    if (window.MobiusNative &&
+        typeof window.MobiusNative.startVM === "function") {
+        try {
+            const result = window.MobiusNative.startVM(
+                JSON.stringify(profile)
+            );
+            status.textContent = result;
+            log("Başlatma isteği gönderildi.");
+        } catch (e) {
+            log("Başlatma hatası: " + e.message);
+        }
+    } else {
+        status.textContent =
+            "Bu sayfa tek başına sanal bilgisayar çalıştıramaz.";
+        log("QEMU motoru bağlantısı bulunamadı.");
+    }
+}
+
+function stopVM() {
+    if (window.MobiusNative &&
+        typeof window.MobiusNative.stopVM === "function") {
+        try {
+            log(window.MobiusNative.stopVM());
+        } catch (e) {
+            log("Durdurma hatası: " + e.message);
+        }
+    } else {
+        log("Web önizleme modunda çalışan bir sanal makine yok.");
+    }
+}
+
+function clearLog() {
+    document.getElementById("log").textContent =
+        "Günlük temizlendi.";
+}
+
+window.addEventListener("load", checkEngine);
+</script>
+
+</body>
+</html>
